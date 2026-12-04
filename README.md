@@ -4,7 +4,7 @@
 **GarageExpress** (MVP Académico para Taller Mecánico Automotriz).
 
 ## 2. Integrantes
-- Julio Zuilt y equipo de desarrollo GarageExpress.
+- Julio Zuilt y Fabian Ferrada.
 
 ## 3. Funcionalidades Principales
 - **Autenticación y Roles:** Inicio de sesión y registro de usuarios con persistencia local en Room (`admin` y `asistente`).

@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -79,6 +80,13 @@ fun ReposicionScreen(
                         "Productos bajo el stock mínimo",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                IconButton(onClick = { vm.sincronizarProveedores() }) {
+                    Icon(
+                        Icons.Default.Sync,
+                        contentDescription = "Sincronizar API Proveedores",
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
             }

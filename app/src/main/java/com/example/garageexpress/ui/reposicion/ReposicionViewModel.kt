@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlin.math.max
 
 data class ItemReposicion(
@@ -38,6 +39,12 @@ class ReposicionViewModel(
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
+
+    fun sincronizarProveedores() {
+        viewModelScope.launch {
+            proveedorRepo.sincronizarProveedoresAPI()
+        }
+    }
 
     class Factory(
         private val productoRepo: ProductoRepository,
