@@ -51,6 +51,7 @@ class ProductoViewModel(
     fun onCodigoChange(value: String) = _formState.update { it.copy(codigo = value, codigoError = null) }
     fun onNombreChange(value: String) = _formState.update { it.copy(nombre = value, nombreError = null) }
     fun onCategoriaChange(value: String) = _formState.update { it.copy(categoria = value, categoriaError = null) }
+    fun onUbicacionChange(value: String) = _formState.update {it.copy(ubicacion = value, ubicacionError = null)}
     fun onPrecioChange(value: String) = _formState.update { it.copy(precio = value, precioError = null) }
     fun onCantidadChange(value: String) = _formState.update { it.copy(cantidad = value, cantidadError = null) }
     fun onStockMinimoChange(value: String) = _formState.update { it.copy(stockMinimo = value, stockMinimoError = null) }
@@ -68,6 +69,7 @@ class ProductoViewModel(
                 codigo = p.codigo,
                 nombre = p.nombre,
                 categoria = p.categoria,
+                ubicacion = p.ubicacion,
                 precio = p.precio.toString(),
                 cantidad = p.cantidad.toString(),
                 stockMinimo = p.stockMinimo.toString(),
@@ -84,6 +86,11 @@ class ProductoViewModel(
             codigoError = if (estado.codigo.isBlank()) "El codigo es obligatorio" else null,
             nombreError = if (estado.nombre.isBlank()) "El nombre es obligatorio" else null,
             categoriaError = if (estado.categoria.isBlank()) "La categoria es obligatoria" else null,
+            ubicacionError = when{
+                estado.ubicacion.isBlank() -> "La ubicacion es obligatoria"
+                estado.ubicacion.length < 3 -> "Debe ser mayor a 3 caracteres"
+                else -> null
+            },
             precioError = when {
                 estado.precio.isBlank() -> "El precio es obligatorio"
                 precioNum == null -> "Debe ser un numero"
@@ -113,6 +120,7 @@ class ProductoViewModel(
             validado.codigoError,
             validado.nombreError,
             validado.categoriaError,
+            validado.ubicacionError,
             validado.precioError,
             validado.cantidadError,
             validado.stockMinimoError
@@ -127,6 +135,7 @@ class ProductoViewModel(
                 codigo = validado.codigo.trim(),
                 nombre = validado.nombre.trim(),
                 categoria = validado.categoria.trim(),
+                ubicacion = validado.ubicacion.trim(),
                 precio = validado.precio.toInt(),
                 cantidad = validado.cantidad.toInt(),
                 stockMinimo = validado.stockMinimo.toInt(),

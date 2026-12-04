@@ -178,7 +178,7 @@ fun HomeScreen(
                 icono = Icons.Default.Place,
                 colorIcono = VerdeOk,
                 onClick = {
-                    navController.navigate("productos/$username/$rol")
+                    navController.navigate("ubicacion/$username/$rol")
                 }
             )
 

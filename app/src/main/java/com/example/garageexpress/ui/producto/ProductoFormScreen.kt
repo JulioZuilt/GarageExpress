@@ -203,6 +203,16 @@ fun ProductoFormScreen(
             }
 
             OutlinedTextField(
+                value = state.ubicacion,
+                onValueChange = vm::onUbicacionChange,
+                label = { Text("Ubicación en Bodega (Zona / Estante)") },
+                singleLine = true,
+                isError = state.ubicacionError != null,
+                supportingText = { state.ubicacionError?.let { Text(it) } },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            OutlinedTextField(
                 value = state.precio,
                 onValueChange = vm::onPrecioChange,
                 label = { Text("Precio ($)") },

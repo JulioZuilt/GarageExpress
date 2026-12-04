@@ -235,7 +235,7 @@ private fun ProductoCard(
             }
 
             Text(
-                "Categoria: ${producto.categoria}",
+                "Categoría: ${producto.categoria} | 📍 Ubicación: ${producto.ubicacion}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )

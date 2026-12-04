@@ -20,6 +20,8 @@ import com.example.garageexpress.ui.producto.MovimientoViewModel
 import com.example.garageexpress.ui.producto.QrScannerScreen
 import com.example.garageexpress.ui.reposicion.ReposicionScreen
 import com.example.garageexpress.ui.reposicion.ReposicionViewModel
+import com.example.garageexpress.ui.ubicacion.UbicacionBodegaScreen
+import com.example.garageexpress.ui.ubicacion.UbicacionBodegaViewModel
 
 @Composable
 fun AppNav(
@@ -27,7 +29,8 @@ fun AppNav(
     movimientoVmFactory: MovimientoViewModel.Factory,
     loginVmFactory: LoginViewModel.Factory,
     registerVmFactory: RegisterViewModel.Factory,
-    reposicionVmFactory: ReposicionViewModel.Factory
+    reposicionVmFactory: ReposicionViewModel.Factory,
+    ubicacionVmFactory: UbicacionBodegaViewModel.Factory
 ) {
     val navController = rememberNavController()
 
@@ -95,6 +98,24 @@ fun AppNav(
             val id = backStackEntry.arguments?.getInt("productoId") ?: 0
             val movimientoVm: MovimientoViewModel = viewModel(factory = movimientoVmFactory)
             MovimientoScreen(navController = navController, vm = movimientoVm, productoId = id)
+        }
+
+        composable(
+            route = "ubicacion/{username}/{rol}",
+            arguments = listOf(
+                navArgument("username") { type = NavType.StringType },
+                navArgument("rol") { type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val username = backStackEntry.arguments?.getString("username") ?: ""
+            val rol = backStackEntry.arguments?.getString("rol") ?: "asistente"
+            val ubicacionVm: UbicacionBodegaViewModel = viewModel(factory = ubicacionVmFactory)
+            UbicacionBodegaScreen(
+                navController = navController,
+                vm = ubicacionVm,
+                username = username,
+                rol = rol
+            )
         }
 
         composable("reposicion") {

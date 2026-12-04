@@ -3,6 +3,7 @@ package com.example.garageexpress.ui.producto
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.garageexpress.data.local.ProductoEntity
 import com.example.garageexpress.data.repository.ProductoRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,10 +18,62 @@ class MovimientoViewModel(
     private val _uiState = MutableStateFlow(MovimientoUiState())
     val uiState: StateFlow<MovimientoUiState> = _uiState.asStateFlow()
 
-    fun cargarProducto(id: Int) {
+    private var targetProductoId: Int = 0
+
+    init {
         viewModelScope.launch {
-            val p = repo.obtenerPorId(id)
-            _uiState.value = MovimientoUiState(producto = p)
+            repo.productos.collect { lista ->
+                _uiState.update { state ->
+                    val productoActual = if (targetProductoId != 0) {
+                        lista.find { it.id == targetProductoId } ?: state.producto
+                    } else {
+                        state.producto
+                    }
+                    state.copy(
+                        listaProductos = lista,
+                        producto = productoActual
+                    )
+                }
+            }
+        }
+    }
+
+    fun cargarProducto(id: Int) {
+        targetProductoId = id
+        if (id != 0) {
+            viewModelScope.launch {
+                val p = repo.obtenerPorId(id)
+                if (p != null) {
+                    _uiState.update {
+                        it.copy(
+                            producto = p,
+                            cantidad = "",
+                            cantidadError = null,
+                            mensajeExito = null
+                        )
+                    }
+                }
+            }
+        } else {
+            _uiState.update {
+                it.copy(
+                    producto = null,
+                    cantidad = "",
+                    cantidadError = null,
+                    mensajeExito = null
+                )
+            }
+        }
+    }
+
+    fun onProductoSeleccionado(producto: ProductoEntity) {
+        targetProductoId = producto.id
+        _uiState.update {
+            it.copy(
+                producto = producto,
+                cantidadError = null,
+                mensajeExito = null
+            )
         }
     }
 
@@ -46,7 +99,7 @@ class MovimientoViewModel(
 
         val error = when {
             estado.cantidad.isBlank() -> "La cantidad es obligatoria"
-            cantidad == null -> "Debe ser un numero"
+            cantidad == null -> "Debe ser un número válido"
             cantidad <= 0 -> "Debe ser mayor a 0"
             else -> null
         }
@@ -74,7 +127,7 @@ class MovimientoViewModel(
                     producto = actualizado,
                     registrando = false,
                     cantidad = "",
-                    mensajeExito = "Operacion registrada con exito"
+                    mensajeExito = "Operación registrada con éxito (Nuevo stock: $nuevoStock)"
                 )
             }
         }

@@ -9,11 +9,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -50,6 +54,7 @@ fun MovimientoScreen(
     LaunchedEffect(productoId) { vm.cargarProducto(productoId) }
 
     val state by vm.uiState.collectAsState()
+    var productoExpandido by remember { mutableStateOf(false) }
     var tipoExpandido by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -73,27 +78,98 @@ fun MovimientoScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(16.dp),
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
 
             Text(
-                "Registrar Operacion de Inventario",
+                "Registrar Operación de Inventario",
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold
             )
 
-            val producto = state.producto
-            OutlinedTextField(
-                value = if (producto != null)
+            // Dropdown para Seleccionar Producto
+            ExposedDropdownMenuBox(
+                expanded = productoExpandido,
+                onExpandedChange = { productoExpandido = !productoExpandido }
+            ) {
+                val producto = state.producto
+                val textoProducto = if (producto != null)
                     "${producto.codigo} - ${producto.nombre} (Stock: ${producto.cantidad})"
-                else "Cargando...",
-                onValueChange = {},
-                readOnly = true,
-                label = { Text("Producto") },
-                modifier = Modifier.fillMaxWidth()
-            )
+                else if (state.listaProductos.isEmpty())
+                    "No hay productos en inventario"
+                else
+                    "Seleccionar producto..."
+
+                OutlinedTextField(
+                    value = textoProducto,
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Producto *") },
+                    trailingIcon = {
+                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = productoExpandido)
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .menuAnchor()
+                )
+
+                ExposedDropdownMenu(
+                    expanded = productoExpandido,
+                    onDismissRequest = { productoExpandido = false }
+                ) {
+                    if (state.listaProductos.isEmpty()) {
+                        DropdownMenuItem(
+                            text = { Text("No existen productos registrados") },
+                            onClick = { productoExpandido = false }
+                        )
+                    } else {
+                        state.listaProductos.forEach { p ->
+                            DropdownMenuItem(
+                                text = { Text("${p.codigo} - ${p.nombre} (Stock actual: ${p.cantidad})") },
+                                onClick = {
+                                    vm.onProductoSeleccionado(p)
+                                    productoExpandido = false
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Detalles del producto seleccionado
+            if (state.producto != null) {
+                Card(
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Text(
+                            "Detalles del Producto",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            "Categoría: ${state.producto!!.categoria} | Ubicación: ${state.producto!!.ubicacion}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            "Stock actual: ${state.producto!!.cantidad} unidades | Precio: $${state.producto!!.precio}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            }
+
+            // Tipo de Operación
             ExposedDropdownMenuBox(
                 expanded = tipoExpandido,
                 onExpandedChange = { tipoExpandido = !tipoExpandido }
@@ -102,7 +178,7 @@ fun MovimientoScreen(
                     value = state.tipo.etiqueta,
                     onValueChange = {},
                     readOnly = true,
-                    label = { Text("Tipo de Operacion") },
+                    label = { Text("Tipo de Operación") },
                     trailingIcon = {
                         ExposedDropdownMenuDefaults.TrailingIcon(expanded = tipoExpandido)
                     },
@@ -160,7 +236,7 @@ fun MovimientoScreen(
                 enabled = !state.registrando && state.producto != null,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(if (state.registrando) "REGISTRANDO..." else "REGISTRAR OPERACION")
+                Text(if (state.registrando) "REGISTRANDO..." else "REGISTRAR OPERACIÓN")
             }
         }
     }

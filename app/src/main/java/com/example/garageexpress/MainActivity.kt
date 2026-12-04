@@ -17,6 +17,7 @@ import com.example.garageexpress.ui.producto.ProductoViewModel
 import com.example.garageexpress.ui.producto.MovimientoViewModel
 import com.example.garageexpress.ui.reposicion.ReposicionViewModel
 import com.example.garageexpress.ui.theme.GarageExpressTheme
+import com.example.garageexpress.ui.ubicacion.UbicacionBodegaViewModel
 
 class MainActivity : ComponentActivity() {
 
@@ -31,6 +32,7 @@ class MainActivity : ComponentActivity() {
         val loginVmFactory = LoginViewModel.Factory(usuarioRepo)
         val registerVmFactory = RegisterViewModel.Factory(usuarioRepo)
         val reposicionVmFactory = ReposicionViewModel.Factory(productoRepo, proveedorRepo)
+        val ubicacionVmFactory = UbicacionBodegaViewModel.Factory(productoRepo)
 
         setContent {
             GarageExpressTheme {
@@ -40,7 +42,8 @@ class MainActivity : ComponentActivity() {
                         movimientoVmFactory = movimientoVmFactory,
                         loginVmFactory = loginVmFactory,
                         registerVmFactory = registerVmFactory,
-                        reposicionVmFactory = reposicionVmFactory
+                        reposicionVmFactory = reposicionVmFactory,
+                        ubicacionVmFactory = ubicacionVmFactory
                     )
                 }
             }

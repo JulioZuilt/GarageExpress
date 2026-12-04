@@ -9,6 +9,7 @@ data class ProductoEntity(
     val codigo: String,
     val nombre: String,
     val categoria: String,
+    val ubicacion: String,
     val precio: Int,
     val cantidad: Int,
     val stockMinimo: Int,

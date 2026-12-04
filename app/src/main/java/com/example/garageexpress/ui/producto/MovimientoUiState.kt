@@ -9,6 +9,7 @@ enum class TipoOperacion(val etiqueta: String) {
     DEVOLUCION("Devolucion")
 }
 data class MovimientoUiState(
+    val listaProductos: List<ProductoEntity> = emptyList(),
     val producto: ProductoEntity? = null,
     val tipo: TipoOperacion = TipoOperacion.VENTA,
     val cantidad: String = "",
